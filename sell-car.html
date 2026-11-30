@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sell Your Car | AutoValue</title>
+
+    <meta
+      name="description"
+      content="Publish your vehicle on the AutoValue marketplace and compare your asking price with its estimated market value."
+    />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="images/apple-touch-icon.png"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sell-car.css" />
+
+    <script src="javascript/navbar.js" defer></script>
+    <script src="javascript/sell-car.js" defer></script>
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
+    <header>
+      <nav aria-label="Main navigation">
+        <a href="index.html" class="logo">
+          <img
+            src="images/logo.png"
+            alt="AutoValue — Home"
+            width="164"
+            height="70"
+          />
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="navlinks"
+        >
+          ☰
+        </button>
+
+        <ul class="navlinks" id="navlinks">
+          <li>
+            <a href="index.html">Home</a>
+          </li>
+
+          <li>
+            <a href="estimate.html">Estimate</a>
+          </li>
+
+          <li>
+            <a href="marketplace.html" class="active">Marketplace</a>
+          </li>
+
+          <li>
+            <a href="market-insights.html">Market Insights</a>
+          </li>
+
+          <li>
+            <a href="login.html" id="auth-nav-link">Login</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="sell-car">
+        <h1>SELL YOUR CAR</h1>
+
+        <p>
+          Enter your vehicle's details and publish your listing on the AutoValue
+          Marketplace.
+        </p>
+
+        <form id="sell-car-form">
+          <!-- Brand -->
+
+          <div class="form-group">
+            <label for="brand">Brand</label>
+
+            <select id="brand" name="brand" required>
+              <option value="" disabled selected>Select a brand</option>
+            </select>
+          </div>
+
+          <!-- Model -->
+
+          <div class="form-group">
+            <label for="model">Model</label>
+
+            <select id="model" name="model" required disabled>
+              <option value="" disabled selected>Select a brand first</option>
+            </select>
+          </div>
+
+          <!-- Year -->
+
+          <div class="form-group">
+            <label for="year">Year</label>
+
+            <input
+              type="number"
+              id="year"
+              name="year"
+              min="1967"
+              max="2026"
+              required
+            />
+          </div>
+
+          <!-- Mileage -->
+
+          <div class="form-group">
+            <label for="mileage">Mileage (km)</label>
+
+            <input
+              type="number"
+              id="mileage"
+              name="mileage"
+              min="0"
+              max="1000000"
+              required
+            />
+          </div>
+
+          <!-- Fuel -->
+
+          <div class="form-group">
+            <label for="fuel">Fuel</label>
+
+            <select id="fuel" name="fuel" required>
+              <option value="" disabled selected>Select a type of Fuel</option>
+
+              <option value="Gasoline">Gasoline</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Electric">Electric</option>
+            </select>
+          </div>
+
+          <!-- Transmission -->
+
+          <div class="form-group">
+            <label for="transmission">Transmission</label>
+
+            <select id="transmission" name="transmission" required>
+              <option value="" disabled selected>
+                Select a type of Transmission
+              </option>
+
+              <option value="Manual">Manual</option>
+              <option value="Automatic">Automatic</option>
+            </select>
+          </div>
+
+          <!-- Power -->
+
+          <div class="form-group">
+            <label for="power">Power (hp)</label>
+
+            <input
+              type="number"
+              id="power"
+              name="power"
+              min="6"
+              max="1050"
+              required
+            />
+          </div>
+
+          <!-- Asking Price -->
+
+          <div class="form-group">
+            <label for="asking-price">Asking Price (€)</label>
+
+            <input
+              type="number"
+              id="asking-price"
+              name="asking_price"
+              min="0.01"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <!-- Description -->
+
+          <div class="form-group description-group">
+            <label for="description">Vehicle Description</label>
+
+            <textarea
+              id="description"
+              name="description"
+              rows="5"
+              maxlength="2000"
+              placeholder="Describe your vehicle, its condition and any additional information..."
+            ></textarea>
+          </div>
+
+          <!-- Vehicle Photo -->
+
+          <div class="form-group image-group">
+            <label for="vehicle-image">Vehicle Photo</label>
+
+            <input
+              type="file"
+              id="vehicle-image"
+              name="image"
+              accept="image/jpeg,image/png,image/webp"
+            />
+
+            <p class="image-help">
+              Accepted formats: JPEG, PNG and WebP. Maximum size: 5 MB.
+            </p>
+
+            <img id="image-preview" alt="Vehicle photo preview" hidden />
+          </div>
+
+          <!-- Seller Contact Notice -->
+
+          <p class="contact-notice">
+            By publishing this listing, your account email will be publicly
+            displayed as the seller's contact information.
+          </p>
+
+          <!-- Form Message -->
+
+          <p id="listing-message" role="status" aria-live="polite"></p>
+
+          <!-- Form Actions -->
+
+          <div class="form-actions">
+            <a href="marketplace.html" class="cancel-button"> Cancel </a>
+
+            <button type="submit" class="publish-button">
+              Publish Listing
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>AutoValue - Web Development Project - 2026</p>
+    </footer>
+  </body>
+</html>

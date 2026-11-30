@@ -6,15 +6,37 @@
 
     <title>Register | AutoValue</title>
 
+    <meta
+      name="description"
+      content="Create your AutoValue account to save car price estimates and publish vehicle listings."
+    />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="images/apple-touch-icon.png"
+    />
+
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/register.css" />
+
+    <script src="javascript/navbar.js" defer></script>
+    <script src="javascript/register.js" defer></script>
   </head>
 
   <body>
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
     <header>
-      <nav>
+      <nav aria-label="Main navigation">
         <a href="index.html" class="logo">
-          <img src="images/logo.png" alt="AutoValue" />
+          <img
+            src="images/logo.png"
+            alt="AutoValue — Home"
+            width="164"
+            height="70"
+          />
         </a>
 
         <button
@@ -27,17 +49,31 @@
           ☰
         </button>
 
-        <div class="navlinks" id="navlinks">
-          <a href="index.html">Home</a>
-          <a href="estimate.html">Estimate</a>
-          <a href="marketplace.html">Marketplace</a>
-          <a href="market-insights.html">Market Insights</a>
-          <a href="login.html" class="active" id="auth-nav-link">Login</a>
-        </div>
+        <ul class="navlinks" id="navlinks">
+          <li>
+            <a href="index.html">Home</a>
+          </li>
+
+          <li>
+            <a href="estimate.html">Estimate</a>
+          </li>
+
+          <li>
+            <a href="marketplace.html">Marketplace</a>
+          </li>
+
+          <li>
+            <a href="market-insights.html">Market Insights</a>
+          </li>
+
+          <li>
+            <a href="login.html" id="auth-nav-link">Login</a>
+          </li>
+        </ul>
       </nav>
     </header>
 
-    <main class="register-page">
+    <main class="register-page" id="main-content" tabindex="-1">
       <section class="register-container">
         <div class="register-header">
           <h1>Create Account</h1>
@@ -80,6 +116,7 @@
               placeholder="Create a password"
               autocomplete="new-password"
               minlength="8"
+              maxlength="128"
               required
             />
           </div>
@@ -93,6 +130,7 @@
               placeholder="Confirm your password"
               autocomplete="new-password"
               minlength="8"
+              maxlength="128"
               required
             />
           </div>
@@ -130,8 +168,5 @@
     <footer>
       <p>AutoValue - Web Development Project - 2026</p>
     </footer>
-
-    <script src="javascript/navbar.js"></script>
-    <script src="javascript/register.js"></script>
   </body>
 </html>

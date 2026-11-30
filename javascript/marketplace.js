@@ -1,3 +1,7 @@
+/* MARKETPLACE PAGE */
+
+const API_BASE = "http://127.0.0.1:8000/api";
+
 const carListings = document.getElementById("car-listings");
 
 const brandFilter = document.getElementById("filter-brand");
@@ -7,13 +11,14 @@ const noResults = document.getElementById("no-results");
 
 let allCars = [];
 
-// Load cars from JSON
+/* LOAD CARS FROM API */
+
 async function loadCars() {
   try {
-    const response = await fetch("data/marketplace.json");
+    const response = await fetch(`${API_BASE}/listings`);
 
     if (!response.ok) {
-      throw new Error("Failed to load cars");
+      throw new Error("Failed to load cars.");
     }
 
     allCars = await response.json();
@@ -22,10 +27,15 @@ async function loadCars() {
     displayCars(allCars);
   } catch (error) {
     console.error("Error loading cars:", error);
+
+    noResults.textContent = "Unable to load vehicles. Please try again later.";
+
+    noResults.hidden = false;
   }
 }
 
-// Populate brand filter dynamically
+/* POPULATE BRAND FILTER */
+
 function populateBrandFilter(cars) {
   brandFilter.innerHTML = '<option value="">All Brands</option>';
 
@@ -43,48 +53,183 @@ function populateBrandFilter(cars) {
   });
 }
 
-// Display car cards
+/* CREATE MARKET PRICE INDICATOR */
+
+function createPriceIndicator(car) {
+  const indicator = document.createElement("span");
+
+  indicator.className = "market-price-indicator";
+
+  const categories = {
+    below_market: {
+      label: "Below Market",
+      className: "below-market",
+    },
+    fair_market: {
+      label: "Fair Market",
+      className: "fair-market",
+    },
+    above_market: {
+      label: "Above Market",
+      className: "above-market",
+    },
+  };
+
+  const category = categories[car.market_category];
+
+  if (!category) {
+    indicator.classList.add("unavailable");
+    indicator.textContent = "Estimate unavailable";
+
+    return indicator;
+  }
+
+  indicator.classList.add(category.className);
+
+  /* PRICE GAUGE */
+
+  indicator.innerHTML = `
+    <svg
+      class="market-gauge"
+      viewBox="0 0 40 22"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        class="gauge-below"
+        d="M4 19 A16 16 0 0 1 11.05 5.73"
+      />
+
+      <path
+        class="gauge-fair"
+        d="M12.99 4.62 A16 16 0 0 1 27.01 4.62"
+      />
+
+      <path
+        class="gauge-above"
+        d="M28.95 5.73 A16 16 0 0 1 36 19"
+      />
+    </svg>
+  `;
+
+  const label = document.createElement("span");
+
+  label.textContent = category.label;
+
+  indicator.appendChild(label);
+
+  indicator.title = "Price compared with the AutoValue model estimate.";
+
+  return indicator;
+}
+
+/* DISPLAY CAR CARDS */
+
 function displayCars(cars) {
   carListings.innerHTML = "";
 
+  noResults.textContent = "No vehicles found matching your filters.";
+
   noResults.hidden = cars.length > 0;
 
-  cars.forEach((car) => {
+  cars.forEach((car, index) => {
     const card = document.createElement("article");
-    card.classList.add("car-card");
+    card.className = "car-card";
 
-    card.innerHTML = `
-      <img
-        src="${car.images[0]}"
-        alt="${car.brand} ${car.model}"
-        class="car-image"
-      >
+    /* IMAGE PLACEHOLDER */
 
-      <h2>${car.brand} ${car.model}</h2>
+    const imagePlaceholder = document.createElement("div");
+    imagePlaceholder.className = "car-image-placeholder";
+    imagePlaceholder.textContent = "No image available";
 
-      <p class="car-details">
-        ${car.year} · ${car.mileage.toLocaleString("pt-PT")} km
-        · ${car.fuel} · ${car.transmission}
-      </p>
+    /* CAR IMAGE */
 
-      <p class="car-price">
-        ${car.price.toLocaleString("pt-PT", {
-          style: "currency",
-          currency: "EUR",
-          maximumFractionDigits: 0,
-        })}
-      </p>
+    let carImage = imagePlaceholder;
 
-      <a href="car-details.html?id=${car.id}" class="car-link">
-        View Details →
-      </a>
-    `;
+    if (car.image_url) {
+      const image = document.createElement("img");
+
+      image.alt = `${car.brand} ${car.model}`;
+      image.className = "car-image";
+      image.loading = index === 0 ? "eager" : "lazy";
+      image.decoding = "async";
+
+      image.addEventListener("error", () => {
+        image.replaceWith(imagePlaceholder);
+      });
+
+      image.src = `http://127.0.0.1:8000${car.image_url}`;
+
+      carImage = image;
+    }
+
+    /* CAR TITLE */
+
+    const title = document.createElement("h2");
+    title.textContent = `${car.brand} ${car.model}`;
+
+    /* CAR YEAR */
+
+    const year = document.createElement("p");
+    year.className = "car-details";
+    year.textContent = car.year;
+
+    /* CAR PRICE */
+
+    const price = document.createElement("p");
+    price.className = "car-price";
+
+    price.textContent = car.asking_price.toLocaleString("pt-PT", {
+      style: "currency",
+      currency: "EUR",
+      maximumFractionDigits: 2,
+    });
+
+    /* VIEW DETAILS LINK */
+
+    const detailsLink = document.createElement("a");
+    detailsLink.className = "car-link";
+    detailsLink.href = `car-details.html?id=${car.id}`;
+    detailsLink.textContent = "View Details →";
+
+    /* BUILD CARD */
+
+    const carInfo = document.createElement("div");
+    carInfo.className = "car-info";
+
+    const carHeading = document.createElement("div");
+    carHeading.className = "car-heading";
+
+    carHeading.appendChild(title);
+    carHeading.appendChild(year);
+
+    /* PRICE AND MARKET INDICATOR */
+
+    const priceRow = document.createElement("div");
+
+    priceRow.className = "car-price-row";
+
+    priceRow.appendChild(price);
+    priceRow.appendChild(createPriceIndicator(car));
+
+    carInfo.appendChild(carHeading);
+    carInfo.appendChild(priceRow);
+
+    const carContent = document.createElement("div");
+    carContent.className = "car-content";
+
+    carContent.appendChild(carInfo);
+    carContent.appendChild(detailsLink);
+
+    card.appendChild(carImage);
+    card.appendChild(carContent);
 
     carListings.appendChild(card);
   });
 }
 
-// Filter cars by brand and maximum price
+/* FILTER CARS */
+
 function filterCars() {
   const selectedBrand = brandFilter.value;
   const selectedPrice = priceFilter.value;
@@ -95,7 +240,7 @@ function filterCars() {
       car.brand.toLowerCase() === selectedBrand.toLowerCase();
 
     const matchesPrice =
-      selectedPrice === "" || car.price <= Number(selectedPrice);
+      selectedPrice === "" || car.asking_price <= Number(selectedPrice);
 
     return matchesBrand && matchesPrice;
   });
@@ -103,11 +248,13 @@ function filterCars() {
   displayCars(filteredCars);
 }
 
-// Activate filters
+/* ACTIVATE FILTERS */
+
 brandFilter.addEventListener("change", filterCars);
 priceFilter.addEventListener("change", filterCars);
 
-// Reset filters
+/* RESET FILTERS */
+
 resetButton.addEventListener("click", () => {
   brandFilter.value = "";
   priceFilter.value = "";
@@ -115,5 +262,6 @@ resetButton.addEventListener("click", () => {
   displayCars(allCars);
 });
 
-// Initialize marketplace
+/* INITIALIZE MARKETPLACE */
+
 loadCars();

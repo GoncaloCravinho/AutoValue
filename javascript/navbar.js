@@ -1,12 +1,71 @@
+/* RESPONSIVE NAVBAR */
+
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.getElementById("navlinks");
 
-menuToggle.addEventListener("click", () => {
-  // toggle() adds the class if it is missing, removes it if it is there,
-  // and returns true when the menu is now open
-  const isOpen = navLinks.classList.toggle("open");
+if (menuToggle && navLinks) {
+  menuToggle.addEventListener("click", () => {
+    const isOpen = navLinks.classList.toggle("open");
 
-  // Keep screen readers informed about the state of the button
-  menuToggle.setAttribute("aria-expanded", isOpen);
-  menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
-});
+    menuToggle.setAttribute("aria-expanded", isOpen);
+    menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+  });
+}
+
+/* AUTHENTICATION NAVBAR */
+
+const authNavLink =
+  document.getElementById("auth-nav-link") ||
+  document.querySelector('.navlinks a[href="login.html"]');
+
+const token = sessionStorage.getItem("access_token");
+
+if (authNavLink) {
+  const isLoggedIn = Boolean(token);
+
+  if (isLoggedIn) {
+    /* Logged in: show Profile */
+
+    authNavLink.innerHTML = `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="26"
+       height="26"
+       viewBox="0 0 24 24"
+       fill="none"
+       stroke="currentColor"
+       stroke-width="1.5"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       aria-hidden="true">
+    <circle cx="12" cy="12" r="10"/>
+    <circle cx="12" cy="10" r="3"/>
+    <path d="M5 19a7 7 0 0 1 14 0"/>
+  </svg>
+`;
+
+    authNavLink.setAttribute("aria-label", "Profile");
+    authNavLink.title = "Profile";
+    authNavLink.href = "profile.html";
+  } else {
+    /* Logged out: show Login */
+
+    authNavLink.textContent = "Login";
+    authNavLink.href = "login.html";
+  }
+
+  /* Highlight the current page */
+
+  const currentPage = window.location.pathname.split("/").pop();
+
+  const isCurrentPage = isLoggedIn
+    ? currentPage === "profile.html"
+    : currentPage === "login.html";
+
+  authNavLink.classList.toggle("active", isCurrentPage);
+
+  if (isCurrentPage) {
+    authNavLink.setAttribute("aria-current", "page");
+  } else {
+    authNavLink.removeAttribute("aria-current");
+  }
+}

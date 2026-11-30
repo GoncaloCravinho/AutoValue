@@ -1,5 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, computed_field
 from typing import Literal
+from datetime import datetime
+from math import isfinite
+
 
 
 class CarInput(BaseModel):
@@ -26,3 +29,109 @@ class MileageInsightsInput(BaseModel):
 class MileageInsightsResponse(BaseModel):
     mileage: list[int]
     estimated_prices: list[float]
+
+
+class UserCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class UserResponse(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserUpdate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class EstimateCreate(CarInput):
+    estimated_price: float = Field(ge=0)
+
+
+class EstimateResponse(EstimateCreate):
+    id: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ListingCreate(CarInput):
+    mileage: int = Field(ge=0, le=1000000)
+    asking_price: float = Field(gt=0)
+    description: str | None = Field(default=None, max_length=2000)
+
+
+
+class ListingResponse(ListingCreate):
+    id: int
+    user_id: int
+    created_at: datetime
+    image_url: str | None = None
+    estimated_price: float | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @computed_field
+    @property
+    def price_tolerance(self) -> float | None:
+
+        if (
+            self.estimated_price is None
+            or not isfinite(self.estimated_price)
+            or self.estimated_price <= 0
+        ):
+            return None
+
+        return round(
+            max(1000, self.estimated_price * 0.05),
+            2
+        )
+
+    @computed_field
+    @property
+    def market_category(self) -> Literal[
+        "below_market",
+        "fair_market",
+        "above_market"
+    ] | None:
+
+        tolerance = self.price_tolerance
+
+        if tolerance is None:
+            return None
+
+        lower_bound = self.estimated_price - tolerance
+        upper_bound = self.estimated_price + tolerance
+
+        if self.asking_price < lower_bound:
+            return "below_market"
+
+        elif self.asking_price > upper_bound:
+            return "above_market"
+
+        else:
+            return "fair_market"
+
+
+class ListingDetailsResponse(ListingResponse):
+    seller_email: EmailStr
+
+
+

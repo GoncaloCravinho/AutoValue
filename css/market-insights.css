@@ -6,11 +6,11 @@
   flex-direction: column;
   align-items: center;
 
-  padding: 60px 20px 80px;
+  padding: 45px 12% 60px;
 
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35)),
-    url("../images/b-7.jpg");
+    url("../images/background-2.webp");
 
   background-size: cover;
   background-position: center;
@@ -18,15 +18,15 @@
 }
 
 .market-insights h1 {
-  color: rgb(254, 254, 254);
-  font-size: 36px;
+  color: var(--color-surface);
+  font-size: 28px;
   margin: 0 0 15px;
   text-align: center;
   letter-spacing: 1px;
 }
 
 .market-insights > p {
-  color: rgb(249, 247, 247);
+  color: var(--color-surface);
   line-height: 1.6;
   text-align: center;
   margin: 0 0 45px;
@@ -37,7 +37,7 @@
 .price-mileage {
   width: 100%;
   max-width: 800px;
-  padding: 35px;
+  padding: 25px 20px;
 
   box-sizing: border-box;
 
@@ -45,13 +45,13 @@
   flex-direction: column;
   align-items: center;
 
-  background-color: rgba(32, 36, 42, 0.78);
-  border: 1px solid #343941;
-  border-radius: 12px;
+  background-color: rgba(var(--color-primary-rgb), 0.78);
+  border: 1px solid var(--color-dark-surface-border);
+  border-radius: var(--radius-panel);
 }
 
 .price-mileage h2 {
-  color: white;
+  color: var(--color-surface);
   font-size: 22px;
   letter-spacing: 1px;
   text-align: center;
@@ -62,8 +62,8 @@
 
 #insights-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px 30px;
+  grid-template-columns: 1fr;
+  gap: 20px;
 
   width: 100%;
   max-width: 700px;
@@ -73,7 +73,7 @@
 
 #insights-form .form-group label {
   display: block;
-  color: white;
+  color: var(--color-surface);
   font-size: 15px;
   margin-bottom: 10px;
 }
@@ -86,12 +86,12 @@
 
   box-sizing: border-box;
 
-  background-color: #15191e;
-  color: white;
+  background-color: var(--color-dark-input);
+  color: var(--color-surface);
   color-scheme: dark;
 
-  border: 1px solid #454a52;
-  border-radius: 6px;
+  border: 1px solid var(--color-dark-border);
+  border-radius: var(--radius-input);
 
   font-size: 15px;
 }
@@ -99,7 +99,7 @@
 #insights-form .form-group input:focus,
 #insights-form .form-group select:focus {
   outline: none;
-  border-color: #c69a45;
+  border-color: var(--color-accent);
 }
 
 /* GENERATE CHART BUTTON */
@@ -108,15 +108,19 @@
   grid-column: 1 / -1;
   justify-self: center;
 
-  width: 220px;
+  width: 100%;
+  max-width: 220px;
+
   padding: 14px 20px;
   margin-top: 15px;
 
-  color: #343941;
-  background-color: #b6b6b5;
+  box-sizing: border-box;
+
+  color: var(--color-dark-surface-border);
+  background-color: var(--color-light-button);
 
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-input);
 
   font-size: 16px;
   font-weight: bold;
@@ -126,7 +130,7 @@
 }
 
 .insights-generate-button:hover {
-  background-color: #ffc053;
+  background-color: var(--color-accent-hover);
 }
 
 /* CHART */
@@ -137,25 +141,25 @@
   width: 100%;
   max-width: 900px;
   margin-top: 35px;
-  padding: 35px;
+  padding: 20px 15px;
 
   box-sizing: border-box;
 
-  background-color: rgba(32, 36, 42, 0.88);
-  border: 1px solid #343941;
-  border-radius: 12px;
+  background-color: rgba(var(--color-primary-rgb), 0.88);
+  border: 1px solid var(--color-dark-surface-border);
+  border-radius: var(--radius-panel);
 
-  min-height: 400px;
+  min-height: 300px;
 }
 
 .chart-container canvas {
   width: 100% !important;
-  height: 350px !important;
+  height: 280px !important;
 }
 
 .chart-note {
   margin-top: 20px;
-  color: #b8bbc2;
+  color: var(--color-dark-text-secondary);
   font-size: 13px;
   font-style: italic;
   text-align: center;
@@ -175,37 +179,61 @@
   appearance: textfield;
 }
 
-/* RESPONSIVE */
+/* TABLET DEVICES */
 
-@media (max-width: 768px) {
+@media (min-width: 768px) {
   .market-insights {
     padding: 45px 85px 60px;
   }
 
   .market-insights h1 {
-    font-size: 28px;
+    font-size: 32px;
   }
 
   .price-mileage {
-    padding: 25px 20px;
+    padding: 30px;
   }
 
   #insights-form {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 30px;
   }
 
   .insights-generate-button {
-    grid-column: auto;
-    width: 40%;
+    width: 220px;
   }
 
   .chart-container {
-    padding: 20px 15px;
-    min-height: 300px;
+    padding: 25px;
+    min-height: 350px;
   }
 
   .chart-container canvas {
-    height: 280px !important;
+    height: 320px !important;
+  }
+}
+
+/* DESKTOP DEVICES */
+
+@media (min-width: 1024px) {
+  .market-insights {
+    padding: 60px 20px 80px;
+  }
+
+  .market-insights h1 {
+    font-size: 36px;
+  }
+
+  .price-mileage {
+    padding: 35px;
+  }
+
+  .chart-container {
+    padding: 35px;
+    min-height: 400px;
+  }
+
+  .chart-container canvas {
+    height: 350px !important;
   }
 }

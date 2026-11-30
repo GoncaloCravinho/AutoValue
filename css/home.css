@@ -1,136 +1,231 @@
+/* HOME PAGE */
+
 .home-main {
-  background-color: #14171b;
-  background-size: cover;
+  background-color: var(--color-background);
+  flex: 1;
 }
+
+/* HERO SECTION */
 
 .hero {
   display: flex;
   justify-content: center;
   align-items: center;
 
-  min-height: 450px;
-  padding: 80px 20px;
+  min-height: 350px;
+  padding: 50px 20px;
+
+  box-sizing: border-box;
 
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)),
-    url("../images/hero-6.jpg");
+    linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)),
+    url("../images/hero.webp");
+
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
+/* HERO CONTENT */
+
 .hero-content {
   display: flex;
   flex-direction: column;
   align-items: center;
+
   text-align: center;
+
   gap: 20px;
-  color: white;
   max-width: 800px;
+
+  color: var(--color-surface);
 }
 
 .hero-content h1 {
-  font-size: 40px;
-  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
   letter-spacing: 1px;
+
+  margin: 0;
 }
 
 .gold-text {
-  color: #7f6201;
+  color: var(--color-accent);
 }
 
 .hero-content h2 {
-  font-size: 24px;
-  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: 0.5px;
+
+  margin: 0;
 }
 
 .hero-content p {
   max-width: 600px;
-  color: #f0f0f0;
+
+  color: var(--color-surface);
+
+  font-size: 14px;
   line-height: 1.6;
+
   margin: 0;
 }
 
-.feature {
-  display: flex;
-  align-items: center;
-  gap: 60px;
-  padding: 60px 8%;
-}
+/* FEATURE SECTIONS */
 
-.feature-content {
-  flex: 1;
+.feature,
+.feature.reverse {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+
+  gap: 30px;
+
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto;
+  padding: 35px 6%;
+
+  box-sizing: border-box;
+}
+
+/* FEATURE CONTENT */
+
+.feature-content {
+  width: 100%;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  text-align: center;
+
   gap: 20px;
-  color: white;
+
+  color: var(--color-text);
 }
 
 .feature-content h2 {
-  font-size: 28px;
+  color: var(--color-text);
+
+  font-size: 22px;
+  font-weight: 600;
+
   margin: 0;
 }
 
 .feature-content p {
-  color: #b8bbc2;
+  color: var(--color-text-secondary);
+
+  font-size: 14px;
   line-height: 1.6;
+
   margin: 0;
 }
 
+/* FEATURE IMAGES */
+
 .feature-image {
-  flex: 1;
+  width: 100%;
   min-width: 0;
 }
 
 .feature-image img {
   display: block;
+
   width: 100%;
-  height: 300px;
+  height: auto;
+
+  aspect-ratio: 16 / 10;
+
   object-fit: cover;
+  object-position: center;
+
+  border-radius: var(--radius-image);
 }
 
-.feature.reverse {
-  flex-direction: row-reverse;
-}
+/* TABLET DEVICES */
 
-/* RESPONSIVE DESIGN */
-
-@media (max-width: 768px) {
+@media (min-width: 768px) {
   .hero {
-    padding: 60px 20px;
+    min-height: 400px;
+    padding: 60px 30px;
   }
 
   .hero-content h1 {
-    font-size: 30px;
+    font-size: 34px;
   }
 
   .hero-content h2 {
-    font-size: 20px;
+    font-size: 22px;
+  }
+
+  .hero-content p {
+    font-size: 16px;
   }
 
   .feature,
   .feature.reverse {
-    flex-direction: column;
-    gap: 30px;
-    padding: 40px 6%;
+    flex-direction: row;
+
+    gap: 35px;
+    padding: 50px 6%;
+  }
+
+  .feature.reverse {
+    flex-direction: row-reverse;
   }
 
   .feature-content {
-    align-items: center;
-    text-align: center;
+    flex: 1;
+
+    align-items: flex-start;
+    text-align: left;
   }
 
   .feature-content h2 {
     font-size: 24px;
   }
 
-  .feature-image {
-    width: 100%;
+  .feature-content p {
+    font-size: 15px;
   }
 
-  .feature-image img {
-    height: 220px;
+  .feature-image {
+    flex: 1;
+  }
+}
+
+/* DESKTOP DEVICES */
+
+@media (min-width: 1024px) {
+  .hero {
+    min-height: 450px;
+    padding: 80px 20px;
+  }
+
+  .hero-content h1 {
+    font-size: 40px;
+  }
+
+  .hero-content h2 {
+    font-size: 24px;
+  }
+
+  .feature,
+  .feature.reverse {
+    gap: 60px;
+    padding: 60px 8%;
+  }
+
+  .feature-content h2 {
+    font-size: 28px;
+  }
+
+  .feature-content p {
+    font-size: 16px;
   }
 }

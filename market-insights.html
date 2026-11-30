@@ -6,15 +6,38 @@
 
     <title>Market Insights | AutoValue</title>
 
+    <meta
+      name="description"
+      content="Explore how vehicle mileage relates to estimated car market values with AutoValue's interactive market insights."
+    />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="images/apple-touch-icon.png"
+    />
+
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/market-insights.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="javascript/market-insights.js" defer></script>
+    <script src="javascript/navbar.js" defer></script>
   </head>
 
   <body>
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
     <header>
-      <nav>
+      <nav aria-label="Main navigation">
         <a href="index.html" class="logo">
-          <img src="images/logo.png" alt="AutoValue" />
+          <img
+            src="images/logo.png"
+            alt="AutoValue — Home"
+            width="164"
+            height="70"
+          />
         </a>
 
         <button
@@ -27,17 +50,33 @@
           ☰
         </button>
 
-        <div class="navlinks" id="navlinks">
-          <a href="index.html">Home</a>
-          <a href="estimate.html">Estimate</a>
-          <a href="marketplace.html">Marketplace</a>
-          <a href="market-insights.html" class="active">Market Insights</a>
-          <a href="login.html">Login</a>
-        </div>
+        <ul class="navlinks" id="navlinks">
+          <li>
+            <a href="index.html">Home</a>
+          </li>
+
+          <li>
+            <a href="estimate.html">Estimate</a>
+          </li>
+
+          <li>
+            <a href="marketplace.html">Marketplace</a>
+          </li>
+
+          <li>
+            <a href="market-insights.html" class="active" aria-current="page">
+              Market Insights
+            </a>
+          </li>
+
+          <li>
+            <a href="login.html" id="auth-nav-link">Login</a>
+          </li>
+        </ul>
       </nav>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="market-insights">
         <h1>MARKET INSIGHTS</h1>
 
@@ -115,7 +154,7 @@
                 type="number"
                 id="power"
                 name="power"
-                min="5"
+                min="6"
                 max="1050"
                 required
               />
@@ -140,9 +179,5 @@
     <footer>
       <p>AutoValue - Web Development Project - 2026</p>
     </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="javascript/market-insights.js"></script>
-    <script src="javascript/navbar.js"></script>
   </body>
 </html>

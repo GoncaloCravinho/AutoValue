@@ -1,6 +1,8 @@
 let modelsByBrand = {};
+let lastEstimate = null;
 
 const API_URL = "http://127.0.0.1:8000/api/predict";
+const SAVE_URL = "http://127.0.0.1:8000/api/estimates";
 
 const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
@@ -14,6 +16,7 @@ const result = document.getElementById("result");
 const resultCar = document.getElementById("result-car");
 const resultDetails = document.getElementById("result-details");
 const newEstimateButton = document.getElementById("new-estimate");
+const saveEstimateButton = document.getElementById("save-estimate");
 const estimatedPriceElement = document.getElementById("estimated-price");
 
 /* Load brands and models from JSON */
@@ -100,6 +103,8 @@ async function predictPrice(car) {
 estimateForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
+  lastEstimate = null;
+
   const car = {
     brand: brandSelect.value,
     model: modelSelect.value,
@@ -118,6 +123,13 @@ estimateForm.addEventListener("submit", async function (event) {
 
   try {
     const estimatedPrice = await predictPrice(car);
+
+    /* Store prediction temporarily */
+
+    lastEstimate = {
+      ...car,
+      estimated_price: estimatedPrice,
+    };
 
     const brandName = brandSelect.options[brandSelect.selectedIndex].text;
 
@@ -138,6 +150,9 @@ estimateForm.addEventListener("submit", async function (event) {
 
     estimateForm.style.display = "none";
     result.style.display = "block";
+
+    saveEstimateButton.disabled = false;
+    saveEstimateButton.textContent = "Save Estimate";
   } catch (error) {
     console.error("Prediction error:", error);
 
@@ -149,9 +164,62 @@ estimateForm.addEventListener("submit", async function (event) {
   }
 });
 
+/* Save estimate */
+
+saveEstimateButton.addEventListener("click", async function () {
+  if (!lastEstimate) {
+    return;
+  }
+
+  const token = sessionStorage.getItem("access_token");
+
+  if (!token) {
+    alert("Please log in to save your estimate.");
+    return;
+  }
+
+  saveEstimateButton.disabled = true;
+
+  try {
+    const response = await fetch(SAVE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(lastEstimate),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error("Your session has expired. Please log in again.");
+      }
+
+      throw new Error("Unable to save estimate.");
+    }
+
+    const data = await response.json();
+
+    console.log("Estimate saved:", data);
+
+    saveEstimateButton.textContent = "Estimate Saved";
+    alert("Estimate saved successfully!");
+  } catch (error) {
+    console.error("Save estimate error:", error);
+
+    alert(error.message);
+    saveEstimateButton.disabled = false;
+  }
+});
+
 /* New estimate */
 
 newEstimateButton.addEventListener("click", function () {
+  lastEstimate = null;
+
   result.style.display = "none";
   estimateForm.style.display = "grid";
+
+  saveEstimateButton.disabled = false;
+  saveEstimateButton.textContent = "Save Estimate";
 });

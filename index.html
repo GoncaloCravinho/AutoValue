@@ -3,16 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>AutoValue | Car Price Prediction</title>
+
+    <meta
+      name="description"
+      content="Estimate your car's market value using machine learning, explore used car listings and discover vehicle price insights with AutoValue."
+    />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="images/apple-touch-icon.png"
+    />
+
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/home.css" />
+
+    <script src="javascript/navbar.js" defer></script>
   </head>
 
   <body>
+    <a href="#main-content" class="skip-link"> Skip to main content </a>
+
     <header>
-      <nav>
+      <nav aria-label="Main navigation">
         <a href="index.html" class="logo">
-          <img src="images/logo.png" alt="AutoValue" />
+          <img
+            src="images/logo.png"
+            alt="AutoValue — Home"
+            width="164"
+            height="70"
+          />
         </a>
 
         <button
@@ -25,17 +48,31 @@
           ☰
         </button>
 
-        <div class="navlinks" id="navlinks">
-          <a href="index.html" class="active">Home</a>
-          <a href="estimate.html">Estimate</a>
-          <a href="marketplace.html">Marketplace</a>
-          <a href="market-insights.html">Market Insights</a>
-          <a href="login.html">Login</a>
-        </div>
+        <ul class="navlinks" id="navlinks">
+          <li>
+            <a href="index.html" class="active" aria-current="page">Home</a>
+          </li>
+
+          <li>
+            <a href="estimate.html">Estimate</a>
+          </li>
+
+          <li>
+            <a href="marketplace.html">Marketplace</a>
+          </li>
+
+          <li>
+            <a href="market-insights.html">Market Insights</a>
+          </li>
+
+          <li>
+            <a href="login.html" id="auth-nav-link">Login</a>
+          </li>
+        </ul>
       </nav>
     </header>
 
-    <main class="home-main">
+    <main class="home-main" id="main-content" tabindex="-1">
       <section class="hero">
         <div class="hero-content">
           <h1>DISCOVER AUTO<span class="gold-text">VALUE</span></h1>
@@ -54,11 +91,18 @@
             Estimate the market value of your vehicle using its characteristics
             and our Machine Learning model.
           </p>
-          <a href="estimate.html" class="cta">Estimate Your Car →</a>
+          <a href="estimate.html" class="cta">Estimate Your Car</a>
         </div>
 
         <div class="feature-image">
-          <img src="images/card-9.jpg" alt="Car valuation" />
+          <img
+            src="images/card-1.webp"
+            alt="Car valuation"
+            width="1200"
+            height="1800"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </section>
 
@@ -69,11 +113,18 @@
             Discover vehicles listed by other users and compare their asking
             price with AutoValue's estimate.
           </p>
-          <a href="marketplace.html" class="cta">Explore Marketplace →</a>
+          <a href="marketplace.html" class="cta">Explore Marketplace</a>
         </div>
 
         <div class="feature-image">
-          <img src="images/card-8.jpg" alt="Used cars marketplace" />
+          <img
+            src="images/card-2.webp"
+            alt="Used cars marketplace"
+            width="1200"
+            height="2133"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </section>
 
@@ -84,11 +135,18 @@
             Explore how mileage relates to the estimated market value of
             different vehicles.
           </p>
-          <a href="market-insights.html" class="cta">Market Insights →</a>
+          <a href="market-insights.html" class="cta">Market Insights</a>
         </div>
 
         <div class="feature-image">
-          <img src="images/card-7.jpg" alt="Vehicle market insights" />
+          <img
+            src="images/card-3.webp"
+            alt="Vehicle market insights"
+            width="1200"
+            height="1500"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </section>
     </main>
@@ -96,6 +154,5 @@
     <footer>
       <p>AutoValue - Web Development Project - 2026</p>
     </footer>
-    <script src="javascript/navbar.js"></script>
   </body>
 </html>
