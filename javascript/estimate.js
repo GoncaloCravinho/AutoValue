@@ -124,12 +124,9 @@ estimateForm.addEventListener("submit", async function (event) {
   try {
     const estimatedPrice = await predictPrice(car);
 
-    /* Store prediction temporarily */
+    /* Store vehicle characteristics temporarily */
 
-    lastEstimate = {
-      ...car,
-      estimated_price: estimatedPrice,
-    };
+    lastEstimate = { ...car };
 
     const brandName = brandSelect.options[brandSelect.selectedIndex].text;
 

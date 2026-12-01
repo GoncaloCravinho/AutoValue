@@ -263,16 +263,6 @@ Access the application at <http://127.0.0.1:5500/index.html>.
 
 Do not open the HTML files directly using `file://`, as the application uses HTTP requests for JSON data and backend communication. The development API address is `http://127.0.0.1:8000`, and CORS is configured for the local frontend on port 5500.
 
-### Optional: Generate thumbnails for existing uploads
-
-If restoring older listing photographs that do not yet have thumbnails, run the following command from `backend/` with the virtual environment active:
-
-```bash
-python generate_thumbnails.py
-```
-
-The script generates missing thumbnails without modifying the detailed images or the database. It is not necessary for a fresh installation or newly uploaded photographs.
-
 ## REST API
 
 The full interactive API reference is available at `/docs` when the backend is running.

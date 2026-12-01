@@ -2,6 +2,8 @@
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
@@ -13,6 +15,7 @@ from app.schemas import (
     PredictionResponse,
     MileageInsightsInput,
     MileageInsightsResponse,
+    ListingUpdate,
     UserCreate,
     UserResponse,
     UserLogin,
@@ -54,6 +57,24 @@ app = FastAPI(
     description="Backend API for AutoValue",
     version="1.0.0",
 )
+
+# Request validation error handler
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {
+                    "loc": error["loc"],
+                    "msg": error["msg"],
+                    "type": error["type"]
+                }
+                for error in exc.errors()
+            ]
+        }
+    )
 
 
 # CORS configuration
@@ -240,14 +261,32 @@ def get_my_profile(
     return current_user
 
 
+# Save vehicle estimate
+
 @app.post("/api/estimates", status_code=201)
 def save_estimate(
     estimate_data: EstimateCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    # Calculate vehicle price on the server
+
+    try:
+        estimated_price = predict_price(
+            estimate_data.model_dump()
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        ) from error
+
+    # Save estimate
+
     new_estimate = Estimate(
         user_id=current_user.id,
+        estimated_price=round(estimated_price, 2),
         **estimate_data.model_dump()
     )
 
@@ -401,7 +440,7 @@ def get_my_listings(
 @app.patch("/api/listings/{listing_id}", response_model=ListingResponse)
 def update_listing(
     listing_id: int,
-    listing_data: ListingCreate,
+    listing_data: ListingUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -419,14 +458,13 @@ def update_listing(
             detail="You are not allowed to edit this listing."
         )
 
-    for field, value in listing_data.model_dump().items():
+    for field, value in listing_data.model_dump(exclude_unset=True).items():
         setattr(listing, field, value)
 
     db.commit()
     db.refresh(listing)
 
     return listing
-
 
 
 # Delete a marketplace listing
@@ -642,3 +680,4 @@ def upload_listing_image(
     db.refresh(listing)
 
     return listing
+

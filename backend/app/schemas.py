@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field, ConfigDict, computed_field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, computed_field, field_validator
 from typing import Literal
 from datetime import datetime
 from math import isfinite
@@ -36,6 +36,13 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+
+        return value
 
 class UserResponse(BaseModel):
     id: int
@@ -62,22 +69,43 @@ class TokenResponse(BaseModel):
 
 
 class EstimateCreate(CarInput):
-    estimated_price: float = Field(ge=0)
+    pass
 
 
 class EstimateResponse(EstimateCreate):
     id: int
+    estimated_price: float = Field(ge=0)
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
-
 class ListingCreate(CarInput):
     mileage: int = Field(ge=0, le=1000000)
-    asking_price: float = Field(gt=0)
-    description: str | None = Field(default=None, max_length=2000)
 
+    asking_price: float = Field(
+        gt=0,
+        le=10_000_000,
+        allow_inf_nan=False
+    )
 
+    description: str | None = Field(
+        default=None,
+        max_length=2000
+    )
+
+class ListingUpdate(BaseModel):
+    asking_price: float = Field(
+        gt=0,
+        le=10_000_000,
+        allow_inf_nan=False
+    )
+
+    description: str | None = Field(
+        default=None,
+        max_length=2000
+    )
+
+    model_config = ConfigDict(extra="forbid")
 
 class ListingResponse(ListingCreate):
     id: int

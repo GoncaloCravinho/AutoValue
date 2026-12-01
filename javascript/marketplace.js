@@ -21,7 +21,12 @@ async function loadCars() {
       throw new Error("Failed to load cars.");
     }
 
-    allCars = await response.json();
+    allCars = (await response.json()).filter(
+      (car) =>
+        Number.isFinite(car.asking_price) &&
+        car.asking_price > 0 &&
+        car.asking_price <= 10_000_000,
+    );
 
     populateBrandFilter(allCars);
     displayCars(allCars);

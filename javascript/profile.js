@@ -358,13 +358,6 @@ function editListing(
     }
 
     const updatedListing = {
-      brand: listing.brand,
-      model: listing.model,
-      year: listing.year,
-      fuel: listing.fuel,
-      transmission: listing.transmission,
-      power: listing.power,
-      mileage: listing.mileage,
       asking_price: askingPrice,
       description: descriptionInput.value.trim(),
     };
