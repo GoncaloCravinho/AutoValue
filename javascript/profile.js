@@ -278,6 +278,7 @@ function editListing(
         type="number"
         name="asking_price"
         min="0.01"
+        max="10000000"
         step="0.01"
         required
       >

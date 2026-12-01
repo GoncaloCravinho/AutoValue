@@ -4,6 +4,7 @@ from datetime import datetime
 from math import isfinite
 
 
+MAX_ASKING_PRICE = 10_000_000
 
 class CarInput(BaseModel):
     brand: str = Field(min_length=1)
@@ -13,6 +14,7 @@ class CarInput(BaseModel):
     transmission: Literal["Automatic","Manual"]
     power: float = Field(gt=5, le=1050)
     mileage: float = Field(ge=0, le=1000000)
+
 
 class PredictionResponse(BaseModel):
     estimated_price: float
@@ -25,6 +27,7 @@ class MileageInsightsInput(BaseModel):
     fuel: Literal["Diesel", "Electric", "Gasoline", "Hybrid"]
     transmission: Literal["Automatic", "Manual"]
     power: float = Field(gt=5, le=1050)
+
 
 class MileageInsightsResponse(BaseModel):
     mileage: list[int]
@@ -43,6 +46,7 @@ class UserCreate(BaseModel):
             return value.strip()
 
         return value
+    
 
 class UserResponse(BaseModel):
     id: int
@@ -79,12 +83,13 @@ class EstimateResponse(EstimateCreate):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class ListingCreate(CarInput):
     mileage: int = Field(ge=0, le=1000000)
 
     asking_price: float = Field(
         gt=0,
-        le=10_000_000,
+        le=MAX_ASKING_PRICE,
         allow_inf_nan=False
     )
 
@@ -93,10 +98,11 @@ class ListingCreate(CarInput):
         max_length=2000
     )
 
+
 class ListingUpdate(BaseModel):
     asking_price: float = Field(
         gt=0,
-        le=10_000_000,
+        le=MAX_ASKING_PRICE,
         allow_inf_nan=False
     )
 
@@ -106,6 +112,7 @@ class ListingUpdate(BaseModel):
     )
 
     model_config = ConfigDict(extra="forbid")
+
 
 class ListingResponse(ListingCreate):
     id: int
@@ -160,6 +167,3 @@ class ListingResponse(ListingCreate):
 
 class ListingDetailsResponse(ListingResponse):
     seller_email: EmailStr
-
-
-

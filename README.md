@@ -31,7 +31,7 @@ Users can estimate the market value of a used vehicle based on seven characteris
 
 Brand and model selection is dynamically populated using JSON data derived from the vehicle dataset used for model training. The form sends the selected characteristics to the FastAPI backend, which runs the trained LightGBM model and returns an estimated price in euros.
 
-Authenticated users can save their estimates and review them later in their personal profile.
+Authenticated users can save their estimates and review them later in their personal profile. When an estimate is saved, the backend recalculates the price from the submitted vehicle characteristics rather than trusting a price supplied by the browser.
 
 ### Marketplace
 
@@ -51,11 +51,11 @@ The market price analysis compares the asking price with the model's estimated m
 
 ### Sell Your Car
 
-Authenticated users can publish vehicle listings by entering technical characteristics, an asking price, an optional description and an optional photograph. The interface includes image preview and client-side validation. The backend validates the submitted data, generates a market price estimate and stores the listing in SQLite.
+Authenticated users can publish vehicle listings by entering technical characteristics, an asking price, an optional description and an optional photograph. The interface includes image preview and client-side validation. The backend validates the submitted data, generates a market price estimate and stores the listing in SQLite. Asking prices must be finite, greater than zero and no higher than €10,000,000. The creation and editing forms also enforce the maximum price.
 
 ### Market Insights
 
-An interactive Chart.js visualization explores how the estimated price of a selected vehicle changes with mileage. The backend evaluates the trained model at mileage values from 0 to 200,000 km, in increments of 10,000 km, while keeping the other vehicle characteristics fixed.
+An interactive Chart.js 4.6.2 visualization explores how the estimated price of a selected vehicle changes with mileage. The backend evaluates the trained model at mileage values from 0 to 200,000 km, in increments of 10,000 km, while keeping the other vehicle characteristics fixed.
 
 The chart represents model-based estimates rather than observed transactions or a forecast of future depreciation over time.
 
@@ -74,7 +74,7 @@ Authenticated users can:
 
 | Layer                      | Technologies                                                                                |
 | -------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend                   | HTML5, CSS3, vanilla JavaScript, Chart.js                                                   |
+| Frontend                   | HTML5, CSS3, vanilla JavaScript, Chart.js 4.6.2                                             |
 | Backend                    | Python, FastAPI, Pydantic, Uvicorn                                                          |
 | Machine learning           | LightGBM, scikit-learn, pandas, NumPy, Joblib                                               |
 | Database                   | SQLite, SQLAlchemy                                                                          |
@@ -86,7 +86,7 @@ Authenticated users can:
 
 The vehicle price estimation engine uses a trained LightGBM regression model stored in `backend/models/autovalue_model.joblib`.
 
-The serialized artifact includes the trained model, the categorical values used during training, and the expected input features and their order. The prediction service prepares incoming data accordingly before performing inference.
+The serialized artifact includes the trained model, the categorical values used during training, and the expected input features and their order. The prediction service prepares incoming data accordingly before performing inference. A shared validation function checks the trained categorical values and verifies brand-model combinations against `data/models_by_brand.json`. This validation is used for individual predictions, mileage-based insights, saved estimates and new marketplace listings.
 
 The same model supports three application functionalities:
 
@@ -131,6 +131,18 @@ The relational database contains three main tables: `users`, `listings` and `est
 - JWT signing key supplied through a local environment variable, not embedded in source code.
 
 The local configuration is intended for development. Public deployment requires HTTPS and an appropriate production CORS and security configuration.
+
+### Server-side validation and data integrity
+
+- Listing creation and updates reject non-finite, non-positive and excessively high asking prices. The maximum is defined by the shared `MAX_ASKING_PRICE` constant in `schemas.py`.
+- A dedicated `ListingUpdate` schema restricts listing edits to the asking price and optional description. Unexpected fields are rejected, and an omitted description is preserved. Technical vehicle characteristics and their original estimate cannot be changed through this endpoint.
+- Saved estimates are recalculated by the backend using LightGBM; the client does not supply the authoritative estimated price.
+- Brand-model combinations are validated centrally by the prediction service, independently of frontend dropdowns.
+- Registration trims surrounding whitespace from the name before checking its length, without modifying passwords.
+- A custom FastAPI validation error handler returns HTTP 422 with the error location, message and type, without echoing invalid input values or sensitive submitted data.
+- The Marketplace filters invalid asking prices in successful API responses as an additional frontend safeguard.
+
+These checks apply to new requests. Existing database records are not automatically repaired, and invalid legacy data can still cause response validation errors. The SQLite database should contain valid records before deployment.
 
 ### Image optimization
 
@@ -181,7 +193,6 @@ AutoValue/
     ├── uploads/                  # Generated locally
     ├── autovalue.db              # Generated locally
     ├── .env                      # Local configuration
-    ├── generate_thumbnails.py
     └── requirements.txt
 ```
 
@@ -209,7 +220,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The activation command above is for macOS/Linux. On Windows PowerShell, use `.venv\Scripts\Activate.ps1` after creating the virtual environment.
+The activation command above is for macOS/Linux. On Windows PowerShell, use `.venv\Scripts\Activate.ps1` after creating the virtual environment (use `python` instead of `python3` if necessary). The `uvloop` dependency is conditional and is skipped on Windows, where Uvicorn can use `asyncio`. Dependency installation and `pip check` were validated on macOS; a complete Windows installation has not yet been tested.
 
 Create a file named `.env` inside `backend/` if it does not already exist. Generate a unique signing key locally:
 
@@ -247,7 +258,7 @@ python -m uvicorn app.main:app --reload
 | Interactive API documentation | <http://127.0.0.1:8000/docs>       |
 | Health check                  | <http://127.0.0.1:8000/api/health> |
 
-The backend must remain running while using the application. The trained model is included in the repository, and the uploads directory is created by the backend as needed.
+The backend must remain running while using the application. The trained model is included in the repository, and the uploads directory is created by the backend as needed. Keep the root-level `data/models_by_brand.json` file available to the backend because it is required for prediction validation.
 
 ### 5. Start the frontend
 
@@ -267,24 +278,24 @@ Do not open the HTML files directly using `file://`, as the application uses HTT
 
 The full interactive API reference is available at `/docs` when the backend is running.
 
-| Method | Endpoint                           | Purpose                                | Authentication |
-| ------ | ---------------------------------- | -------------------------------------- | -------------- |
-| GET    | `/api/health`                      | Health check                           | No             |
-| POST   | `/api/predict`                     | Estimate vehicle price                 | No             |
-| POST   | `/api/insights/mileage`            | Generate mileage-based estimates       | No             |
-| POST   | `/api/users/register`              | Register a new user                    | No             |
-| POST   | `/api/users/login`                 | Obtain an access token                 | No             |
-| GET    | `/api/users/me`                    | Retrieve account information           | Yes            |
-| PATCH  | `/api/users/me`                    | Update account information             | Yes            |
-| GET    | `/api/estimates`                   | Retrieve saved estimates               | Yes            |
-| POST   | `/api/estimates`                   | Save an estimate                       | Yes            |
-| GET    | `/api/listings`                    | Retrieve marketplace listings          | No             |
-| GET    | `/api/listings/me`                 | Retrieve the user's listings           | Yes            |
-| GET    | `/api/listings/{listing_id}`       | Retrieve listing details               | No             |
-| POST   | `/api/listings`                    | Publish a listing                      | Yes            |
-| PATCH  | `/api/listings/{listing_id}`       | Update an owned listing                | Yes            |
-| DELETE | `/api/listings/{listing_id}`       | Delete an owned listing                | Yes            |
-| POST   | `/api/listings/{listing_id}/image` | Upload or replace a listing photograph | Yes            |
+| Method | Endpoint                           | Purpose                                         | Authentication |
+| ------ | ---------------------------------- | ----------------------------------------------- | -------------- |
+| GET    | `/api/health`                      | Health check                                    | No             |
+| POST   | `/api/predict`                     | Estimate vehicle price                          | No             |
+| POST   | `/api/insights/mileage`            | Generate mileage-based estimates                | No             |
+| POST   | `/api/users/register`              | Register a new user                             | No             |
+| POST   | `/api/users/login`                 | Obtain an access token                          | No             |
+| GET    | `/api/users/me`                    | Retrieve account information                    | Yes            |
+| PATCH  | `/api/users/me`                    | Update account information                      | Yes            |
+| GET    | `/api/estimates`                   | Retrieve saved estimates                        | Yes            |
+| POST   | `/api/estimates`                   | Calculate and save an estimate                  | Yes            |
+| GET    | `/api/listings`                    | Retrieve marketplace listings                   | No             |
+| GET    | `/api/listings/me`                 | Retrieve the user's listings                    | Yes            |
+| GET    | `/api/listings/{listing_id}`       | Retrieve listing details                        | No             |
+| POST   | `/api/listings`                    | Publish a listing                               | Yes            |
+| PATCH  | `/api/listings/{listing_id}`       | Update an owned listing's price and description | Yes            |
+| DELETE | `/api/listings/{listing_id}`       | Delete an owned listing                         | Yes            |
+| POST   | `/api/listings/{listing_id}/image` | Upload or replace a listing photograph          | Yes            |
 
 ## Quality Assurance and Performance
 
@@ -309,11 +320,30 @@ Selected local Lighthouse performance results (30 November–1 December 2026):
 
 These are observed scores from local audits, not guaranteed production results. The Car Details page still exhibits layout shifts when dynamic vehicle images and information are loaded; performance can fall below 90 depending on the listing and test run. Further improvements to image dimension metadata and layout stability remain possible. Automated accessibility scores do not replace manual accessibility testing.
 
+### API and functional regression testing
+
+Following a technical review on 1 December 2026, the application was hardened against invalid prices, manipulated saved estimates, unauthorized changes to vehicle characteristics, invalid brand-model combinations and whitespace-only registration names. A second review of commit `5b2ae79` reported the following results from API and browser tests:
+
+| Test case                                                                    | Reported result                                              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Invalid listing prices, including Infinity, NaN and values above the maximum | HTTP 422; no invalid listing created or updated              |
+| Client-supplied estimated price                                              | Ignored; the backend calculates and saves its own prediction |
+| Attempt to edit technical vehicle characteristics                            | HTTP 422; unexpected fields rejected                         |
+| Invalid brand-model combination                                              | HTTP 422 across all four prediction-related operations       |
+| Whitespace-only registration name                                            | HTTP 422; valid names trimmed                                |
+| Listing ownership and authentication                                         | Existing access controls preserved                           |
+| Image upload and thumbnail generation                                        | Existing behavior preserved                                  |
+| Estimate, Market Insights, Profile and Marketplace                           | Browser workflows reported to work without console errors    |
+
+The second review reported no regressions in the tested workflows. Subsequent minor changes aligned the price forms with the backend maximum, centralized the backend price limit, pinned Chart.js to version 4.6.2 and improved Python formatting. The Chart.js version is fixed in the CDN URL to reduce the risk of unexpected library updates. These results describe local and review-reported testing, not a comprehensive security audit or an automated CI test suite.
+
 ## Current Status and Deployment
 
 The core full-stack application is implemented and operational in the local development environment. The frontend, REST API, machine learning model, user authentication, SQLite persistence, marketplace and image optimization are integrated.
 
-Public deployment and production validation remain pending. A deployed version requires a public backend URL, updated frontend API references and CORS settings, an environment-provided JWT secret, and persistent storage for the SQLite database and uploaded images. The frontend alone can be hosted on GitHub Pages; FastAPI requires a separate Python-capable host.
+Public deployment and production validation remain pending. GitHub Pages can host the static frontend, but cannot run the FastAPI backend. A fully functional public version requires a Python-capable host with HTTPS, updated frontend API references and CORS settings, an environment-provided JWT secret, access to the trained model and brand-model JSON, and persistent storage for the SQLite database and uploaded images. The scope of backend hosting for the academic submission remains to be confirmed.
+
+Final validation on the published site, including Lighthouse audits and tests in two browsers and on a real mobile device, remains pending. The current vehicle year upper bound is 2026; extending it requires reviewing the accepted input range and the model's training coverage. JWT logout clears the browser token but does not revoke an already issued token before its expiry. Seller contact email addresses are visible on public listing details, as part of the current marketplace design.
 
 The public application URL will be added to this README once deployment is complete.
 

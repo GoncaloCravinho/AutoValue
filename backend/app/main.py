@@ -680,4 +680,3 @@ def upload_listing_image(
     db.refresh(listing)
 
     return listing
-
