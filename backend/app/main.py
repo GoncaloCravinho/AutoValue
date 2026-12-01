@@ -83,6 +83,25 @@ app.mount(
     name="uploads"
 )
 
+# Listing image helpers
+
+def thumbnail_path(image_path: Path) -> Path:
+    return image_path.with_name(f"{image_path.stem}_thumb.webp")
+
+
+def delete_image_versions(image_url: str | None) -> None:
+    if not image_url:
+        return
+
+    image_path = UPLOAD_DIR / Path(image_url).name
+
+    for path in (image_path, thumbnail_path(image_path)):
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as error:
+            print(f"Unable to delete listing image {path.name}: {error}")
+
+
 # Home endpoint
 
 @app.get("/")
@@ -441,16 +460,9 @@ def delete_listing(
     db.delete(listing)
     db.commit()
 
-    # Delete associated image
+    # Delete both associated image versions
 
-    if image_url:
-        image_path = UPLOAD_DIR / Path(image_url).name
-
-        try:
-            image_path.unlink(missing_ok=True)
-
-        except OSError as error:
-            print(f"Unable to delete listing image: {error}")
+    delete_image_versions(image_url)
 
     return {
         "message": "Listing deleted successfully."
@@ -562,6 +574,21 @@ def upload_listing_image(
 
             optimized_image = optimized_image.convert("RGB")
 
+            # Create thumbnail from the decoded image
+
+            thumbnail = optimized_image.copy()
+            thumbnail.thumbnail((800, 800), Image.Resampling.LANCZOS)
+
+            thumbnail_output = BytesIO()
+            thumbnail.save(
+                thumbnail_output,
+                format="WEBP",
+                quality=75,
+                method=4
+            )
+
+            # Create detailed image
+
             optimized_image.thumbnail((1600, 1200))
 
             output = BytesIO()
@@ -584,13 +611,15 @@ def upload_listing_image(
     filename = f"{uuid4().hex}.webp"
 
     file_path = UPLOAD_DIR / filename
+    thumb_path = thumbnail_path(file_path)
 
     old_image_url = listing.image_url
 
-    # Save image and update database
+    # Save both image versions and update database
 
     try:
         file_path.write_bytes(output.getvalue())
+        thumb_path.write_bytes(thumbnail_output.getvalue())
 
         listing.image_url = f"/uploads/{filename}"
 
@@ -599,19 +628,16 @@ def upload_listing_image(
     except Exception:
         db.rollback()
 
-        file_path.unlink(missing_ok=True)
+        delete_image_versions(f"/uploads/{filename}")
 
         raise HTTPException(
             status_code=500,
             detail="Unable to save listing image."
         )
 
-    # Remove previous image, if one exists
+    # Remove both versions of the previous image, if one exists
 
-    if old_image_url:
-        old_image_path = UPLOAD_DIR / Path(old_image_url).name
-
-        old_image_path.unlink(missing_ok=True)
+    delete_image_versions(old_image_url)
 
     db.refresh(listing)
 

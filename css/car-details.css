@@ -434,7 +434,7 @@
 }
 
 .price-analysis .fair-market {
-  color: var(--color-market-fair-text, #a17c24);
+  color: var(--color-accent-text);
 }
 
 .price-analysis .above-market {
@@ -445,7 +445,7 @@
 
 .price-analysis-note {
   font-size: 12px;
-  color: var(--color-text-subtle);
+  color: var(--color-text-secondary);
   line-height: 1.6;
 
   margin: 12px 0 0;

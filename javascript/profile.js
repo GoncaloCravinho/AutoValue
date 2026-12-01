@@ -112,18 +112,30 @@ async function loadListings() {
     if (listing.image_url) {
       const image = document.createElement("img");
 
+      const originalUrl = `http://127.0.0.1:8000${listing.image_url}`;
+      const thumbnailUrl = originalUrl.replace(/\.webp$/i, "_thumb.webp");
+
       image.alt = `${listing.brand} ${listing.model}`;
       image.className = "listing-image";
       image.loading = "lazy";
       image.decoding = "async";
 
+      /* FALLBACK TO ORIGINAL IMAGE */
+
+      let usingOriginal = thumbnailUrl === originalUrl;
+
       image.addEventListener("error", () => {
-        image.replaceWith(imagePlaceholder);
+        if (!usingOriginal) {
+          usingOriginal = true;
+          image.src = originalUrl;
+        } else {
+          image.replaceWith(imagePlaceholder);
+        }
       });
 
       card.appendChild(image);
 
-      image.src = `http://127.0.0.1:8000${listing.image_url}`;
+      image.src = thumbnailUrl;
     } else {
       card.appendChild(imagePlaceholder);
     }

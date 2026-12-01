@@ -175,13 +175,15 @@ nav {
 
 /* LOGO */
 
+.logo {
+  flex-shrink: 0;
+}
+
 .logo img {
   height: 30px;
   width: auto;
-}
-
-nav .logo:hover {
-  background-color: transparent;
+  max-width: none;
+  flex-shrink: 0;
 }
 
 /* NAVIGATION LINKS */

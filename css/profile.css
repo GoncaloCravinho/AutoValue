@@ -423,7 +423,7 @@
 /* LISTING PRICE */
 
 .listing-card .listing-price {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 
   font-size: 24px;
   font-weight: 600;
@@ -513,7 +513,7 @@
 /* LISTING DATE */
 
 .listing-card .listing-date {
-  color: var(--color-text-subtle, #888);
+  color: var(--color-text-secondary);
   font-size: 12px;
 
   margin: auto 0 0;
@@ -746,7 +746,7 @@
   align-self: center;
   text-align: left;
 
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 
   font-size: 24px;
   font-weight: 600;
@@ -777,7 +777,7 @@
   grid-column: 1;
   grid-row: 3;
 
-  color: var(--color-text-subtle, #888);
+  color: var(--color-text-secondary);
 
   font-size: 12px;
 }

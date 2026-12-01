@@ -1,129 +1,151 @@
 # AutoValue
 
-AutoValue is a web development project focused on estimating the market value of used cars using Machine Learning, while providing a platform for exploring vehicle listings and market insights.
+**Machine learning-powered used-car valuation and marketplace platform.**
 
-The project is being developed as part of the **Web Development** course of the **Bachelor's Degree in Data Science for Management** at **Coimbra Business School | ISCAC**.
+AutoValue is a full-stack web application that estimates the market value of used cars, enables users to publish and explore vehicle listings, and provides interactive insights into the relationship between mileage and estimated vehicle prices.
+
+The project was developed as part of the **Web Development** course of the **Bachelor's Degree in Data Science for Management** at **Coimbra Business School | ISCAC**, during the 2026/2027 academic year.
 
 ## Project Overview
 
-AutoValue aims to provide an intuitive and responsive web platform where users can estimate the market value of used vehicles based on their characteristics.
+AutoValue brings together a responsive web interface, a trained LightGBM regression model, a FastAPI REST API and a relational SQLite database. Its objective is to support more informed decisions in the used-car market by combining vehicle price estimation with a functional marketplace.
 
-The project combines a web interface, a Machine Learning model trained on used-car data, and a planned backend API for managing vehicle estimates, user accounts, and marketplace listings.
+The application integrates machine learning inference directly into its core functionalities, from individual vehicle valuations to market price comparisons and mileage-based insights.
 
 ## Features
 
 ### Home
 
-A responsive landing page introducing AutoValue and providing navigation to its main functionalities.
+A responsive landing page introducing AutoValue and providing access to its main functionalities.
 
 ### Estimate
 
-A vehicle price estimation interface based on seven characteristics:
+Users can estimate the market value of a used vehicle based on seven characteristics:
 
-- Brand
-- Model
-- Year
-- Mileage
+- Brand and model
+- Year of manufacture
+- Mileage (km)
 - Fuel type
 - Transmission
-- Engine power
+- Engine power (hp)
 
-The form includes dynamic brand and model selection using JavaScript and JSON data derived from the vehicle dataset used for model training.
+Brand and model selection is dynamically populated using JSON data derived from the vehicle dataset used for model training. The form sends the selected characteristics to the FastAPI backend, which runs the trained LightGBM model and returns an estimated price in euros.
 
-The interface is implemented and currently displays a placeholder estimation result. Integration with the trained Machine Learning model is in development.
+Authenticated users can save their estimates and review them later in their personal profile.
 
 ### Marketplace
 
-A responsive marketplace interface for exploring used-car listings.
+A dynamic marketplace that retrieves persistent vehicle listings from the backend. Its functionality includes:
 
-Current functionality includes:
+- Vehicle cards with photographs, specifications and asking prices.
+- Filtering by brand and maximum price, with a reset option.
+- Market price indicators comparing asking prices with model-based estimates: **Below Market**, **Fair Market** and **Above Market**.
+- Navigation to individual vehicle detail pages.
+- Optimized image delivery using WebP thumbnails.
 
-- Dynamic vehicle listing cards.
-- Vehicle filtering by brand and maximum price.
-- Individual vehicle detail pages.
-- Vehicle image galleries.
-- Vehicle specifications and pricing information.
+### Car Details
 
-Marketplace listings currently use illustrative data stored in JSON files.
+Each listing has a dedicated detail page presenting the vehicle photograph, technical specifications, asking price, description and seller contact information.
 
-Future development will introduce persistent listings and authenticated user management through the backend.
+The market price analysis compares the asking price with the model's estimated market value. It includes a visual price scale, a market classification, and the absolute and percentage differences between the asking and estimated prices.
+
+### Sell Your Car
+
+Authenticated users can publish vehicle listings by entering technical characteristics, an asking price, an optional description and an optional photograph. The interface includes image preview and client-side validation. The backend validates the submitted data, generates a market price estimate and stores the listing in SQLite.
 
 ### Market Insights
 
-A dedicated page for exploring used-car market information through interactive data visualizations.
+An interactive Chart.js visualization explores how the estimated price of a selected vehicle changes with mileage. The backend evaluates the trained model at mileage values from 0 to 200,000 km, in increments of 10,000 km, while keeping the other vehicle characteristics fixed.
 
-The current implementation uses Chart.js and illustrative data. Integration with real market data is planned.
+The chart represents model-based estimates rather than observed transactions or a forecast of future depreciation over time.
 
 ### Authentication and User Profile
 
-The frontend interfaces for user registration, login, and personal profiles have been developed.
+AutoValue supports user registration, login and logout, with password hashing and time-limited JSON Web Tokens (JWTs).
 
-The Profile page includes sections for:
+Authenticated users can:
 
-- Account information.
-- Profile editing.
-- User vehicle listings.
-- Saved vehicle estimates.
-
-Authentication, account updates, and user-specific data persistence will become functional after backend integration.
-
-### Saved Estimates
-
-Authenticated users will be able to save and review previous vehicle price estimates.
-
-This functionality is planned for implementation using FastAPI and SQLite.
+- View and update their account information.
+- View their own vehicle listings.
+- Edit listing prices and descriptions or delete listings.
+- View their previously saved vehicle price estimates.
 
 ## Technology Stack
 
-### Frontend
+| Layer                      | Technologies                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| Frontend                   | HTML5, CSS3, vanilla JavaScript, Chart.js                                                   |
+| Backend                    | Python, FastAPI, Pydantic, Uvicorn                                                          |
+| Machine learning           | LightGBM, scikit-learn, pandas, NumPy, Joblib                                               |
+| Database                   | SQLite, SQLAlchemy                                                                          |
+| Authentication             | PyJWT, pwdlib (Argon2), python-dotenv                                                       |
+| Image processing           | Pillow, WebP                                                                                |
+| Development and validation | VS Code, Live Server, DB Browser for SQLite, Git, GitHub, W3C validators, Chrome Lighthouse |
 
-- **HTML5** — Page structure and content.
-- **CSS3** — Styling and responsive layouts.
-- **JavaScript** — Dynamic interfaces, form validation, filtering, and API communication.
-- **Chart.js** — Interactive data visualizations.
+## Machine Learning Model
 
-### Backend
+The vehicle price estimation engine uses a trained LightGBM regression model stored in `backend/models/autovalue_model.joblib`.
 
-- **Python** — Backend development and Machine Learning integration.
-- **FastAPI** — REST API for predictions, authentication, user profiles, and marketplace management.
-- **Pydantic** — Request validation and data schemas.
-- **Uvicorn** — ASGI server for running the FastAPI application.
+The serialized artifact includes the trained model, the categorical values used during training, and the expected input features and their order. The prediction service prepares incoming data accordingly before performing inference.
 
-The backend is currently being configured and developed.
+The same model supports three application functionalities:
 
-### Machine Learning
+1. Individual vehicle price estimation.
+2. Market price estimation and comparison for marketplace listings.
+3. Mileage-based price analysis in Market Insights.
 
-- **LightGBM** — Regression model for used-car price estimation.
-- **Scikit-learn** — Model development and evaluation.
-- **Pandas and NumPy** — Data preparation and processing.
-- **Joblib** — Serialization and loading of the trained model.
+The model is loaded by the backend and does not need to be retrained to run the application. Predictions are indicative estimates, not guaranteed sale prices or professional appraisals. Their reliability depends on the training data and the vehicle characteristics supplied.
 
-The Machine Learning model has already been trained and saved as a `.joblib` artifact.
+## Application Architecture
 
-The artifact contains:
+```text
+                  Web browser
+      HTML / CSS / JavaScript / Chart.js
+                       |
+                HTTP / JSON / JWT
+                       |
+                  FastAPI API
+             /         |         \
+       SQLAlchemy   LightGBM     Pillow
+           |           |            |
+         SQLite    Joblib model   WebP images
+           |                       /       \
+        Users                 Detailed   Thumbnails
+        Listings
+        Estimates
+```
 
-- The trained LightGBM model.
-- The categorical values used during training.
-- The expected input features and their order.
+The frontend communicates with the backend through REST endpoints. FastAPI coordinates request validation, authentication, business logic, database access and machine learning inference. SQLite stores user accounts, listings and saved estimates, while vehicle photographs are stored separately in the filesystem.
 
-The model is designed to predict vehicle prices based on the seven characteristics available in the Estimate form.
+### Database
 
-### Database (Planned)
+The relational database contains three main tables: `users`, `listings` and `estimates`. Each listing and saved estimate is associated with its owner through a foreign key. User email addresses are unique, and passwords are stored as hashes rather than plaintext.
 
-- **SQLite** — Relational database for persistent application data.
-- **SQLAlchemy** — Python ORM for database interaction.
-- **DB Browser for SQLite** — Database inspection and SQL queries during development.
+### Authentication and access control
 
-The planned database will support users, marketplace listings, and saved vehicle estimates.
+- JWT bearer authentication with a 30-minute token lifetime.
+- Argon2 password hashing through pwdlib.
+- Authentication tokens stored in browser session storage.
+- Ownership checks for listing updates, image uploads and deletion.
+- Server-side validation of API requests using Pydantic.
+- JWT signing key supplied through a local environment variable, not embedded in source code.
 
-### Data
+The local configuration is intended for development. Public deployment requires HTTPS and an appropriate production CORS and security configuration.
 
-- **JSON** — Dynamic brand/model selection and illustrative marketplace data.
-- **SQLite (planned)** — Persistent application data.
+### Image optimization
+
+Uploaded JPEG, PNG and WebP photographs are validated and converted to WebP. The maximum accepted upload size is 5 MB (5 MiB), and the backend checks image resolution before processing.
+
+| Image variant       | Maximum dimensions | WebP quality | Usage                   |
+| ------------------- | ------------------ | -----------: | ----------------------- |
+| Detailed photograph | 1600 × 1200 px     |           80 | Car Details             |
+| Thumbnail           | 800 × 800 px       |           75 | Marketplace and Profile |
+
+Both variants preserve the original aspect ratio. The database stores the detailed image URL, and thumbnails use the same filename with the `_thumb.webp` suffix. The frontend falls back to the detailed image if the thumbnail cannot be loaded, and displays a placeholder if neither variant is available.
+
+New uploads generate both variants automatically. The backend is designed to remove both files when a listing is deleted or a photograph is replaced, and to clean up newly created files if saving the image fails.
 
 ## Project Structure
-
-The project is organized into frontend and backend components.
 
 ```text
 AutoValue/
@@ -135,162 +157,180 @@ AutoValue/
 ├── login.html
 ├── register.html
 ├── profile.html
-│
+├── sell-car.html
 ├── css/
 ├── javascript/
 ├── images/
 ├── data/
+│   └── models_by_brand.json
 ├── wireframes/
-│
+├── .gitignore
+├── README.md
 └── backend/
     ├── app/
-    │   ├── __init__.py
     │   ├── main.py
+    │   ├── database.py
+    │   ├── db_models.py
     │   ├── schemas.py
+    │   ├── dependencies.py
     │   └── services/
-    │       ├── __init__.py
-    │       └── prediction.py
-    │
+    │       ├── prediction.py
+    │       └── auth.py
     ├── models/
     │   └── autovalue_model.joblib
-    │
+    ├── uploads/                  # Generated locally
+    ├── autovalue.db              # Generated locally
+    ├── .env                      # Local configuration
+    ├── generate_thumbnails.py
     └── requirements.txt
 ```
 
-Some backend modules are planned or under development.
-
-## Current Development Status
-
-### Implemented
-
-- Responsive Home page.
-- Estimate page and vehicle information form.
-- Dynamic brand and model selection.
-- Preliminary estimation results interface.
-- Marketplace interface with vehicle listings and filters.
-- Individual vehicle detail pages and image galleries.
-- Market Insights page with interactive visualizations.
-- Login and registration interfaces with client-side validation.
-- User Profile interface.
-- Shared navigation and responsive layouts.
-- Training and serialization of the LightGBM price prediction model.
-- Initial Python backend environment configuration.
-- Successful loading of the saved Machine Learning artifact.
-
-### In Development / Planned
-
-- FastAPI prediction endpoint.
-- Integration of real Machine Learning predictions into the Estimate page.
-- SQLite database and SQLAlchemy models.
-- User registration, login, and logout functionality.
-- Secure authentication and session management.
-- Persistent user profile information.
-- Marketplace listing creation, editing, and deletion.
-- Saving and retrieving vehicle estimates.
-- Integration of real data into Market Insights.
-- Backend validation, error handling, and testing.
-
-**Note:** The current Estimate interface displays a placeholder price. Real predictions will be available after the trained LightGBM model is connected to the FastAPI backend.
+The virtual environment, local database, `.env`, uploaded photographs and temporary files are excluded from version control. The `wireframes/` directory contains the desktop and mobile design mockups.
 
 ## Running the Project Locally
 
 ### Requirements
 
+- Python 3.12 (the development environment used by the project).
 - A modern web browser.
-- Python 3.12 or a compatible Python version.
-- Visual Studio Code (recommended).
-- Live Server extension or another local HTTP server.
+- Internet access for the initial dependency installation and the Chart.js CDN.
+- VS Code with Live Server (optional).
 
-### Running the Frontend
+### 1. Obtain the project
 
-1. Clone or download the repository.
-2. Open the project folder in Visual Studio Code.
-3. Install the Live Server extension if necessary.
-4. Open `index.html`.
-5. Select **Open with Live Server**.
+Clone the GitHub repository using its **Code** menu or download and extract the repository ZIP. Open the project root in a terminal.
 
-Alternatively, start a local HTTP server from the project root:
-
-```bash
-python3 -m http.server 5500
-```
-
-Then open:
-
-`http://localhost:5500`
-
-The frontend should be accessed through a local HTTP server rather than opening HTML files directly using `file://`.
-
-This is necessary because some pages use JavaScript's `fetch()` API to load JSON files.
-
-### Backend Setup
-
-From the project root:
+### 2. Configure the backend
 
 ```bash
 cd backend
-```
-
-Create and activate a Python virtual environment:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Install the required dependencies:
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-Once the FastAPI application is configured, start the development server:
+The activation command above is for macOS/Linux. On Windows PowerShell, use `.venv\Scripts\Activate.ps1` after creating the virtual environment.
+
+Create a file named `.env` inside `backend/` if it does not already exist. Generate a unique signing key locally:
 
 ```bash
-uvicorn app.main:app --reload
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-The backend will be available at:
+Set the generated value in `backend/.env`:
 
-`http://127.0.0.1:8000`
-
-FastAPI's interactive API documentation will be available at:
-
-`http://127.0.0.1:8000/docs`
-
-**Note:** The backend is under development. API endpoints and frontend integration are not yet fully implemented.
-
-## Planned Application Architecture
-
-The application will follow a client-server architecture:
-
-```text
-HTML / CSS / JavaScript
-          |
-          | HTTP / JSON
-          |
-       FastAPI
-          |
-     +----+----+
-     |         |
-   SQLite   LightGBM
-     |         |
- User data   Vehicle
- Listings    price
- Estimates   predictions
+```dotenv
+JWT_SECRET_KEY=replace_with_your_generated_secret
 ```
 
-FastAPI will serve as the main backend for both application functionality and Machine Learning inference.
+Never commit this file or reuse the placeholder as a real signing key. Keep an existing secret if you intend to preserve existing sessions.
 
-SQLite will provide persistent storage, while the trained LightGBM model will generate vehicle price estimates.
+### 3. Initialize the database
 
-## Wireframes
+For a fresh installation, run the following command from `backend/`, with the virtual environment active:
 
-Desktop and mobile wireframes are available in the `wireframes` directory.
+```bash
+python -c "from app.database import Base, engine; import app.db_models; Base.metadata.create_all(bind=engine)"
+```
+
+This creates the SQLite database and any missing tables. It does not migrate an older database schema. A fresh installation starts without registered users, listings or saved estimates; these can be created through the application.
+
+### 4. Start the backend
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+| Resource                      | Local URL                          |
+| ----------------------------- | ---------------------------------- |
+| API                           | <http://127.0.0.1:8000>            |
+| Interactive API documentation | <http://127.0.0.1:8000/docs>       |
+| Health check                  | <http://127.0.0.1:8000/api/health> |
+
+The backend must remain running while using the application. The trained model is included in the repository, and the uploads directory is created by the backend as needed.
+
+### 5. Start the frontend
+
+In a second terminal, from the project root, run:
+
+```bash
+python3 -m http.server 5500 --bind 127.0.0.1
+```
+
+Alternatively, open `index.html` in VS Code using **Open with Live Server** (port 5500).
+
+Access the application at <http://127.0.0.1:5500/index.html>.
+
+Do not open the HTML files directly using `file://`, as the application uses HTTP requests for JSON data and backend communication. The development API address is `http://127.0.0.1:8000`, and CORS is configured for the local frontend on port 5500.
+
+### Optional: Generate thumbnails for existing uploads
+
+If restoring older listing photographs that do not yet have thumbnails, run the following command from `backend/` with the virtual environment active:
+
+```bash
+python generate_thumbnails.py
+```
+
+The script generates missing thumbnails without modifying the detailed images or the database. It is not necessary for a fresh installation or newly uploaded photographs.
+
+## REST API
+
+The full interactive API reference is available at `/docs` when the backend is running.
+
+| Method | Endpoint                           | Purpose                                | Authentication |
+| ------ | ---------------------------------- | -------------------------------------- | -------------- |
+| GET    | `/api/health`                      | Health check                           | No             |
+| POST   | `/api/predict`                     | Estimate vehicle price                 | No             |
+| POST   | `/api/insights/mileage`            | Generate mileage-based estimates       | No             |
+| POST   | `/api/users/register`              | Register a new user                    | No             |
+| POST   | `/api/users/login`                 | Obtain an access token                 | No             |
+| GET    | `/api/users/me`                    | Retrieve account information           | Yes            |
+| PATCH  | `/api/users/me`                    | Update account information             | Yes            |
+| GET    | `/api/estimates`                   | Retrieve saved estimates               | Yes            |
+| POST   | `/api/estimates`                   | Save an estimate                       | Yes            |
+| GET    | `/api/listings`                    | Retrieve marketplace listings          | No             |
+| GET    | `/api/listings/me`                 | Retrieve the user's listings           | Yes            |
+| GET    | `/api/listings/{listing_id}`       | Retrieve listing details               | No             |
+| POST   | `/api/listings`                    | Publish a listing                      | Yes            |
+| PATCH  | `/api/listings/{listing_id}`       | Update an owned listing                | Yes            |
+| DELETE | `/api/listings/{listing_id}`       | Delete an owned listing                | Yes            |
+| POST   | `/api/listings/{listing_id}/image` | Upload or replace a listing photograph | Yes            |
+
+## Quality Assurance and Performance
+
+The application has undergone iterative local testing and optimization for desktop and mobile devices.
+
+| Validation          | Recorded result                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| W3C HTML validation | 9/9 files validated without errors or warnings                                                         |
+| W3C CSS validation  | 10/10 files validated without errors; informational or compatibility warnings accepted where justified |
+| Responsive layout   | Manual testing at 320, 360, 768, 1024 and 1440 px                                                      |
+| Lighthouse          | All nine pages audited in desktop and mobile modes                                                     |
+
+Performance improvements include optimized WebP assets, thumbnail generation, prioritized loading of the first marketplace photograph, lazy loading of secondary images, and preloading of the Market Insights background. Accessibility improvements include semantic HTML, descriptive image alternative text, keyboard navigation, skip links, ARIA attributes and targeted color contrast adjustments. Unique page titles and meta descriptions support basic SEO.
+
+Selected local Lighthouse performance results (30 November–1 December 2026):
+
+| Page / device                | Before optimization | After optimization |
+| ---------------------------- | ------------------: | -----------------: |
+| Marketplace / Mobile         |                  84 |                 98 |
+| Market Insights / Mobile     |                  90 |                 96 |
+| Profile / Desktop and Mobile |                 100 |                100 |
+
+These are observed scores from local audits, not guaranteed production results. The Car Details page still exhibits layout shifts when dynamic vehicle images and information are loaded; performance can fall below 90 depending on the listing and test run. Further improvements to image dimension metadata and layout stability remain possible. Automated accessibility scores do not replace manual accessibility testing.
+
+## Current Status and Deployment
+
+The core full-stack application is implemented and operational in the local development environment. The frontend, REST API, machine learning model, user authentication, SQLite persistence, marketplace and image optimization are integrated.
+
+Public deployment and production validation remain pending. A deployed version requires a public backend URL, updated frontend API references and CORS settings, an environment-provided JWT secret, and persistent storage for the SQLite database and uploaded images. The frontend alone can be hosted on GitHub Pages; FastAPI requires a separate Python-capable host.
+
+The public application URL will be added to this README once deployment is complete.
 
 ## Author
 
 **Gonçalo Cravinho**
 
 Bachelor's Degree in Data Science for Management  
-Coimbra Business School | ISCAC
+Coimbra Business School | ISCAC  
+Web Development — 2026/2027

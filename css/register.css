@@ -134,7 +134,7 @@
 /* PASSWORD REQUIREMENTS */
 
 .password-hint {
-  color: var(--color-text-subtle);
+  color: var(--color-text-secondary);
 
   font-size: 12px;
 

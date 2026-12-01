@@ -129,7 +129,7 @@
   box-sizing: border-box;
 
   background-color: var(--color-accent);
-  color: var(--color-surface);
+  color: var(--color-primary);
 
   border-radius: var(--radius-button);
 
@@ -142,7 +142,7 @@
 }
 
 .sell-car-button:hover {
-  background-color: var(--color-accent-dark);
+  background-color: var(--color-accent-light);
 }
 
 /* CAR LISTINGS */
@@ -349,7 +349,7 @@
 /* FAIR MARKET */
 
 .market-price-indicator.fair-market {
-  color: var(--color-market-fair);
+  color: var(--color-accent-text);
 }
 
 .fair-market .gauge-fair {

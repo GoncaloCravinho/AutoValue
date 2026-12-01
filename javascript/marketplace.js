@@ -132,7 +132,9 @@ function displayCars(cars) {
 
   noResults.hidden = cars.length > 0;
 
-  cars.forEach((car, index) => {
+  let firstImage = true;
+
+  cars.forEach((car) => {
     const card = document.createElement("article");
     card.className = "car-card";
 
@@ -149,16 +151,34 @@ function displayCars(cars) {
     if (car.image_url) {
       const image = document.createElement("img");
 
+      const originalUrl = `http://127.0.0.1:8000${car.image_url}`;
+
+      const thumbnailUrl = originalUrl.replace(/\.webp$/i, "_thumb.webp");
+
       image.alt = `${car.brand} ${car.model}`;
       image.className = "car-image";
-      image.loading = index === 0 ? "eager" : "lazy";
       image.decoding = "async";
 
+      if (firstImage) {
+        image.loading = "eager";
+        image.fetchPriority = "high";
+
+        firstImage = false;
+      } else {
+        image.loading = "lazy";
+      }
+
+      /* FALLBACK TO ORIGINAL IMAGE */
+
       image.addEventListener("error", () => {
-        image.replaceWith(imagePlaceholder);
+        if (image.src !== originalUrl) {
+          image.src = originalUrl;
+        } else {
+          image.replaceWith(imagePlaceholder);
+        }
       });
 
-      image.src = `http://127.0.0.1:8000${car.image_url}`;
+      image.src = thumbnailUrl;
 
       carImage = image;
     }
@@ -191,6 +211,11 @@ function displayCars(cars) {
     detailsLink.className = "car-link";
     detailsLink.href = `car-details.html?id=${car.id}`;
     detailsLink.textContent = "View Details →";
+
+    detailsLink.setAttribute(
+      "aria-label",
+      `View Details for ${car.brand} ${car.model} (${car.year})`,
+    );
 
     /* BUILD CARD */
 
