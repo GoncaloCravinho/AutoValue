@@ -2,11 +2,9 @@
 
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.getElementById("navlinks");
-
 if (menuToggle && navLinks) {
   menuToggle.addEventListener("click", () => {
     const isOpen = navLinks.classList.toggle("open");
-
     menuToggle.setAttribute("aria-expanded", isOpen);
     menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
   });
@@ -17,12 +15,8 @@ if (menuToggle && navLinks) {
 const authNavLink =
   document.getElementById("auth-nav-link") ||
   document.querySelector('.navlinks a[href="login.html"]');
-
-const token = sessionStorage.getItem("access_token");
-
-if (authNavLink) {
-  const isLoggedIn = Boolean(token);
-
+function renderAuthNav(isLoggedIn) {
+  if (!authNavLink) return;
   if (isLoggedIn) {
     /* Logged in: show Profile */
 
@@ -42,7 +36,6 @@ if (authNavLink) {
     <path d="M5 19a7 7 0 0 1 14 0"/>
   </svg>
 `;
-
     authNavLink.setAttribute("aria-label", "Profile");
     authNavLink.title = "Profile";
     authNavLink.href = "profile.html";
@@ -50,22 +43,38 @@ if (authNavLink) {
     /* Logged out: show Login */
 
     authNavLink.textContent = "Login";
+    authNavLink.setAttribute("aria-label", "Login");
+    authNavLink.title = "Login";
     authNavLink.href = "login.html";
   }
 
   /* Highlight the current page */
 
   const currentPage = window.location.pathname.split("/").pop();
-
   const isCurrentPage = isLoggedIn
     ? currentPage === "profile.html"
     : currentPage === "login.html";
-
   authNavLink.classList.toggle("active", isCurrentPage);
-
   if (isCurrentPage) {
     authNavLink.setAttribute("aria-current", "page");
   } else {
     authNavLink.removeAttribute("aria-current");
   }
 }
+
+async function updateAuthNav() {
+  if (!authNavLink) return;
+
+  try {
+    const response = await apiFetch("/api/users/me");
+    renderAuthNav(response.ok);
+  } catch (error) {
+    console.error("Authentication check error:", error);
+    renderAuthNav(false);
+  }
+}
+
+updateAuthNav();
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) updateAuthNav();
+});
