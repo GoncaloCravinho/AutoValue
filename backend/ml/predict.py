@@ -1,14 +1,21 @@
+import sys
+import json
+from pathlib import Path
+
 import pandas as pd
 import joblib
-import json
 
-from pathlib import Path
+
+# Project paths
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+PROJECT_DIR = BACKEND_DIR.parent
 
 
 # Load machine learning artifact
 
 MODEL_PATH = (
-    Path(__file__).resolve().parents[2]
+    BACKEND_DIR
     / "models"
     / "autovalue_model.joblib"
 )
@@ -23,7 +30,8 @@ features = artifact["features"]
 # Load valid brand-model combinations
 
 MODELS_BY_BRAND_PATH = (
-    Path(__file__).resolve().parents[3]
+    PROJECT_DIR
+    / "public"
     / "data"
     / "models_by_brand.json"
 )
@@ -101,3 +109,42 @@ def predict_mileage_insights(data: dict) -> dict:
             for price in predictions
         ]
     }
+
+
+# Receive JSON input from PHP
+
+def main() -> None:
+
+    if len(sys.argv) != 2:
+        raise RuntimeError("Missing prediction mode.")
+
+    mode = sys.argv[1]
+    data = json.load(sys.stdin)
+
+    try:
+        validate_categories(data)
+
+    except ValueError as error:
+        print(json.dumps({"detail": str(error)}))
+        sys.exit(2)
+
+    if mode == "predict":
+
+        result = {
+            "estimated_price": round(
+                predict_price(data), 2
+            )
+        }
+
+    elif mode == "mileage":
+
+        result = predict_mileage_insights(data)
+
+    else:
+        raise RuntimeError("Invalid prediction mode.")
+
+    print(json.dumps(result, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,6 @@
 /* SELL CAR PAGE */
 
-const API_URL = "http://127.0.0.1:8000/api/listings";
+const API_URL = "/api/listings";
 
 let modelsByBrand = {};
 
@@ -44,7 +44,6 @@ function showMessage(message, type) {
 /* REDIRECT TO LOGIN */
 
 function redirectToLogin() {
-  sessionStorage.removeItem("access_token");
   window.location.replace("login.html");
 }
 
@@ -68,12 +67,14 @@ async function loadBrands() {
 
       brandSelect.appendChild(option);
     }
+
+    return true;
   } catch (error) {
     console.error("Error loading brands:", error);
 
     showMessage("Unable to load brands and models.", "error");
 
-    publishButton.disabled = true;
+    return false;
   }
 }
 
@@ -149,16 +150,13 @@ imageInput.addEventListener("change", function () {
 
 /* UPLOAD LISTING IMAGE */
 
-async function uploadListingImage(listingId, file, token) {
+async function uploadListingImage(listingId, file) {
   const formData = new FormData();
 
   formData.append("image", file);
 
-  const response = await fetch(`${API_URL}/${listingId}/image`, {
+  const response = await apiFetch(`${API_URL}/${listingId}/image`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     body: formData,
   });
 
@@ -180,14 +178,11 @@ async function uploadListingImage(listingId, file, token) {
 sellCarForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  showMessage("");
-
-  const token = sessionStorage.getItem("access_token");
-
-  if (!token) {
-    redirectToLogin();
+  if (publishButton.disabled) {
     return;
   }
+
+  showMessage("");
 
   const listing = {
     brand: brandSelect.value,
@@ -210,7 +205,11 @@ sellCarForm.addEventListener("submit", async function (event) {
     return;
   }
 
-  if (!Number.isFinite(listing.asking_price) || listing.asking_price <= 0) {
+  if (
+    !Number.isFinite(listing.asking_price) ||
+    listing.asking_price <= 0 ||
+    listing.asking_price > 10_000_000
+  ) {
     showMessage("Please enter a valid asking price.", "error");
     return;
   }
@@ -227,11 +226,10 @@ sellCarForm.addEventListener("submit", async function (event) {
   try {
     /* CREATE LISTING */
 
-    const response = await fetch(API_URL, {
+    const response = await apiFetch(API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(listing),
     });
@@ -261,7 +259,7 @@ sellCarForm.addEventListener("submit", async function (event) {
       publishButton.textContent = "Uploading image...";
 
       try {
-        await uploadListingImage(data.id, imageFile, token);
+        await uploadListingImage(data.id, imageFile);
       } catch (error) {
         console.error("Image upload error:", error);
 
@@ -294,15 +292,26 @@ sellCarForm.addEventListener("submit", async function (event) {
 
 /* INITIALIZE PAGE */
 
-function initializeSellCar() {
-  const token = sessionStorage.getItem("access_token");
+async function initializeSellCar() {
+  publishButton.disabled = true;
 
-  if (!token) {
-    redirectToLogin();
-    return;
+  try {
+    const response = await apiFetch("/api/users/me");
+
+    if (response.status === 401) {
+      redirectToLogin();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to verify your session. Please try again.");
+    }
+
+    publishButton.disabled = !(await loadBrands());
+  } catch (error) {
+    console.error("Session verification error:", error);
+    showMessage(error.message, "error");
   }
-
-  loadBrands();
 }
 
 initializeSellCar();

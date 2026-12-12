@@ -1,8 +1,8 @@
 let modelsByBrand = {};
 let lastEstimate = null;
 
-const API_URL = "http://127.0.0.1:8000/api/predict";
-const SAVE_URL = "http://127.0.0.1:8000/api/estimates";
+const API_URL = "/api/predict";
+const SAVE_URL = "/api/estimates";
 
 const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
@@ -72,7 +72,7 @@ brandSelect.addEventListener("change", function () {
   });
 });
 
-/* Request prediction from FastAPI */
+/* Request prediction from API */
 
 async function predictPrice(car) {
   const response = await fetch(API_URL, {
@@ -160,7 +160,6 @@ estimateForm.addEventListener("submit", async function (event) {
     }
   }
 });
-
 /* Save estimate */
 
 saveEstimateButton.addEventListener("click", async function () {
@@ -168,31 +167,29 @@ saveEstimateButton.addEventListener("click", async function () {
     return;
   }
 
-  const token = sessionStorage.getItem("access_token");
-
-  if (!token) {
-    alert("Please log in to save your estimate.");
-    return;
-  }
-
   saveEstimateButton.disabled = true;
 
   try {
-    const response = await fetch(SAVE_URL, {
+    const response = await apiFetch(SAVE_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(lastEstimate),
     });
 
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error("Your session has expired. Please log in again.");
-      }
+    if (response.status === 401) {
+      throw new Error("Please log in to save your estimate.");
+    }
 
-      throw new Error("Unable to save estimate.");
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+
+      throw new Error(
+        typeof error.detail === "string"
+          ? error.detail
+          : "Unable to save estimate.",
+      );
     }
 
     const data = await response.json();
@@ -200,11 +197,13 @@ saveEstimateButton.addEventListener("click", async function () {
     console.log("Estimate saved:", data);
 
     saveEstimateButton.textContent = "Estimate Saved";
+
     alert("Estimate saved successfully!");
   } catch (error) {
     console.error("Save estimate error:", error);
 
     alert(error.message);
+
     saveEstimateButton.disabled = false;
   }
 });

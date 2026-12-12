@@ -1,6 +1,6 @@
 /* MARKETPLACE PAGE */
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 const carListings = document.getElementById("car-listings");
 
@@ -156,7 +156,7 @@ function displayCars(cars) {
     if (car.image_url) {
       const image = document.createElement("img");
 
-      const originalUrl = `http://127.0.0.1:8000${car.image_url}`;
+      const originalUrl = car.image_url;
 
       const thumbnailUrl = originalUrl.replace(/\.webp$/i, "_thumb.webp");
 
@@ -175,8 +175,11 @@ function displayCars(cars) {
 
       /* FALLBACK TO ORIGINAL IMAGE */
 
+      let usingOriginal = thumbnailUrl === originalUrl;
+
       image.addEventListener("error", () => {
-        if (image.src !== originalUrl) {
+        if (!usingOriginal) {
+          usingOriginal = true;
           image.src = originalUrl;
         } else {
           image.replaceWith(imagePlaceholder);

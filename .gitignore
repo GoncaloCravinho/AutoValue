@@ -44,4 +44,4 @@ __pycache__/
 *.tmp
 
 # User uploaded images
-backend/uploads/
+public/uploads/

@@ -1,6 +1,6 @@
 let modelsByBrand = {};
 
-const API_URL = "http://127.0.0.1:8000/api/insights/mileage";
+const API_URL = "/api/insights/mileage";
 
 const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
@@ -64,7 +64,7 @@ brandSelect.addEventListener("change", function () {
   });
 });
 
-/* Request mileage insights from FastAPI */
+/* Request mileage insights from API */
 
 async function getMileageInsights(car) {
   const response = await fetch(API_URL, {

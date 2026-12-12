@@ -1,7 +1,6 @@
 /* CAR DETAILS PAGE */
 
-const API_BASE = "http://127.0.0.1:8000/api";
-const SERVER_URL = "http://127.0.0.1:8000";
+const API_BASE = "/api";
 
 /* HTML ELEMENTS */
 
@@ -155,7 +154,7 @@ function displayCarImage(car) {
 
   mainImage.replaceChildren(image);
 
-  image.src = `${SERVER_URL}${car.image_url}`;
+  image.src = car.image_url;
 }
 
 /* DISPLAY MARKET PRICE ANALYSIS */
